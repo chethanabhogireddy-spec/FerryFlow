@@ -381,7 +381,7 @@ function BookingPage({ go, selectedFerry, }: { go: (p: Page) => void; selectedFe
 
   setSeatsLoading(true);
 
-  fetch(`http://localhost:5000/api/available-seats/${scheduleId}`)
+  fetch(`https://ferryflow-backend.onrender.com/api/available-seats/${scheduleId}`)
     .then((res) => {
       if (!res.ok) throw new Error("Could not fetch available seats");
       return res.json();
@@ -410,7 +410,7 @@ function BookingPage({ go, selectedFerry, }: { go: (p: Page) => void; selectedFe
   setIsBooking(true);
 
   try {
-    const response = await fetch("http://localhost:5000/api/bookings", {
+    const response = await fetch("https://ferryflow-backend.onrender.com/api/bookings", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -671,7 +671,7 @@ export default function App() {
   const [routes, setRoutes] = useState<any[]>([]);
   const [schedules, setSchedules] = useState<any[]>([]);
   useEffect(() => {
-  fetch("http://localhost:5000/api/ferries")
+  fetch("https://ferryflow-backend.onrender.com/api/ferries")
     .then((res) => res.json())
     .then((data) => {
       setFerries(data.ferries || []);
@@ -681,7 +681,7 @@ export default function App() {
     });
 }, []);
 useEffect(() => {
-  fetch("http://localhost:5000/api/routes")
+  fetch("https://ferryflow-backend.onrender.com/api/routes")
     .then((res) => {
       if (!res.ok) throw new Error("Failed to fetch routes");
       return res.json();
@@ -694,7 +694,7 @@ useEffect(() => {
     });
 }, []);
 useEffect(() => {
-  fetch("http://localhost:5000/api/schedules")
+  fetch("https://ferryflow-backend.onrender.com/api/schedules")
     .then((res) => {
       if (!res.ok) throw new Error("Failed to fetch schedules");
       return res.json();
