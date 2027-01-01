@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useState } from "react";
 
 type Page =
+  | "manage-my-booking"
   | "home"
   | "search"
   | "details"
@@ -518,7 +519,11 @@ function Metric({ label, value, note, icon, tone = "blue" }: { label: string; va
 function PassengerDashboard({ go }: { go: (p: Page) => void }) {
   return <DashboardShell role="Passenger" active="Overview" go={go}><div className="mb-8"><p className="text-3xl font-black tracking-tight text-slate-900">Good morning, Alex</p><p className="mt-2 text-slate-500">Here’s everything you need for your upcoming journeys.</p></div><section><div className="mb-4 flex items-center justify-between"><p className="text-lg font-extrabold text-slate-900">Upcoming bookings</p><button onClick={() => go("search")} className="text-sm font-bold text-blue-700">Book another trip</button></div><Card className="overflow-hidden"><div className="h-2 bg-blue-700" /><div className="p-6"><div className="flex flex-wrap items-center justify-between gap-3"><div><Badge>Confirmed</Badge><p className="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Wednesday, June 18 · Ocean Star</p></div><p className="text-sm font-bold text-slate-500">FF-824160</p></div><div className="mt-7 grid max-w-2xl grid-cols-[auto_1fr_auto] items-center gap-5"><div><p className="text-3xl font-black text-slate-900">08:30</p><p className="text-sm font-semibold text-slate-600">Harbor City</p></div><div><p className="mb-2 text-center text-xs text-slate-400">45 min</p><RouteLine /></div><div className="text-right"><p className="text-3xl font-black text-slate-900">09:15</p><p className="text-sm font-semibold text-slate-600">North Island</p></div></div><div className="mt-7 flex flex-wrap gap-3 border-t border-slate-100 pt-5"><Button onClick={() => go("passenger-live")}><Icon name="map" />Track ferry</Button><Button
   variant="secondary"
-  onClick={() => go("passenger-bookings")}
+  onClick={() =>
+    alert(
+      `TICKET DETAILS\n\nBooking Reference: FF-824160\nFerry: Ocean Star\nRoute: North Island → Harbor City\nDeparture: 09:15`
+    )
+  }
 >
   <Icon name="ticket" />
   View ticket
@@ -545,12 +550,70 @@ function AdminDashboard({ go }: { go: (p: Page) => void }) {
   return <DashboardShell role="Administrator" active="Overview" go={go}><div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-3xl font-black tracking-tight text-slate-900">System overview</p><p className="mt-2 text-slate-500">Operational and passenger activity across the network.</p></div><Button><Icon name="edit" />Generate report</Button></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Metric label="Total users" value="24,680" note="+8.2% this month" icon="users" /><Metric label="Total ferries" value="14" note="Across 8 routes" icon="ferry" tone="green" /><Metric label="Today's bookings" value="836" note="$19,284 revenue" icon="ticket" tone="purple" /><Metric label="Active alerts" value="3" note="1 requires review" icon="warning" tone="amber" /></div><div className="mt-8 grid gap-6 xl:grid-cols-[1.35fr_0.65fr]"><Card className="p-6"><div className="flex items-center justify-between"><div><p className="font-extrabold text-slate-900">Bookings and revenue</p><p className="text-xs text-slate-400">Last 7 days</p></div><Select className="w-32"><option>7 days</option><option>30 days</option></Select></div><div className="mt-8 flex h-56 items-end gap-3 border-b border-l border-slate-200 pl-3">{[48, 65, 54, 76, 68, 88, 82].map((h, i) => <div key={i} className="group flex h-full flex-1 items-end"><div className="relative w-full rounded-t-md bg-blue-600/90 transition hover:bg-blue-700" style={{ height: `${h}%` }}><span className="absolute -top-7 left-1/2 hidden -translate-x-1/2 rounded bg-slate-900 px-2 py-1 text-[10px] text-white group-hover:block">{620 + i * 41}</span></div></div>)}</div><div className="mt-3 flex justify-between pl-3 text-[10px] font-semibold text-slate-400">{["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"].map((d) => <span key={d}>{d}</span>)}</div></Card><Card className="p-6"><p className="font-extrabold text-slate-900">Network health</p><div className="mt-6 space-y-5"><Health label="Booking API" value="99.99%" /><Health label="Live tracking" value="99.92%" /><Health label="Payment service" value="99.98%" /><Health label="Notification service" value="98.86%" tone="amber" /></div><div className="mt-6 rounded-xl bg-emerald-50 p-4"><p className="flex items-center gap-2 text-sm font-bold text-emerald-800"><Icon name="check" className="h-4 w-4" />All core systems operational</p></div></Card></div><div className="mt-6 grid gap-6 xl:grid-cols-[1.35fr_0.65fr]"><Card className="overflow-hidden"><div className="flex items-center justify-between border-b border-slate-200 p-5"><p className="font-extrabold text-slate-900">Recent bookings</p><button className="text-sm font-bold text-blue-700">View all</button></div><div className="overflow-x-auto"><Table headers={["Reference", "Passenger", "Route", "Date", "Status", "Total"]} rows={[["FF-824160", "Alex Morgan", "Harbor → North", "Jun 18", <Badge>Confirmed</Badge>, "$24.00"], ["FF-824159", "Jamie Lee", "Bayview → Harbor", "Jun 18", <Badge>Confirmed</Badge>, "$36.00"], ["FF-824158", "Sam Rivera", "North → Bayview", "Jun 19", <Badge tone="blue">Pending</Badge>, "$64.00"], ["FF-824157", "Taylor Chen", "Harbor → North", "Jun 18", <Badge tone="red">Refunded</Badge>, "$24.00"]]} /></div></Card><Card className="p-6"><div className="flex items-center justify-between"><p className="font-extrabold text-slate-900">Quick management</p><Icon name="settings" className="text-slate-400" /></div><div className="mt-5 space-y-2">{[["users", "Manage users", "24,680 records"], ["ferry", "Fleet management", "14 ferries"], ["route", "Routes & terminals", "8 active routes"], ["calendar", "Schedules", "32 today"], ["warning", "Service alerts", "3 active"]].map(([icon, title, sub]) => <button key={title} className="flex w-full items-center gap-3 rounded-xl border border-slate-100 p-3 text-left transition hover:border-blue-200 hover:bg-blue-50"><span className="grid h-9 w-9 place-items-center rounded-lg bg-slate-100 text-slate-600"><Icon name={icon as IconName} className="h-4 w-4" /></span><span className="flex-1"><span className="block text-sm font-bold text-slate-800">{title}</span><span className="block text-xs text-slate-400">{sub}</span></span><Icon name="chevron" className="h-4 w-4 text-slate-400" /></button>)}</div></Card></div><Card className="mt-6 overflow-hidden"><div className="flex items-center justify-between border-b border-slate-200 p-5"><div><p className="font-extrabold text-slate-900">Recent alerts</p><p className="text-xs text-slate-400">Latest network notices</p></div><button onClick={() => go("manage-alerts")} className="text-sm font-bold text-blue-700">Manage alerts</button></div><div className="divide-y divide-slate-100"><div className="flex items-center gap-4 p-5"><span className="grid h-10 w-10 place-items-center rounded-lg bg-amber-50 text-amber-700"><Icon name="clock" /></span><div className="min-w-0 flex-1"><p className="font-bold text-slate-800">12 minute service delay</p><p className="truncate text-sm text-slate-500">Bay Runner · Bayview to Harbor City</p></div><Badge tone="amber">Active</Badge><span className="hidden text-xs text-slate-400 sm:block">8:58 AM</span></div><div className="flex items-center gap-4 p-5"><span className="grid h-10 w-10 place-items-center rounded-lg bg-blue-50 text-blue-700"><Icon name="compass" /></span><div className="min-w-0 flex-1"><p className="font-bold text-slate-800">Strong wind advisory</p><p className="truncate text-sm text-slate-500">All North Island routes</p></div><Badge tone="blue">Monitoring</Badge><span className="hidden text-xs text-slate-400 sm:block">7:30 AM</span></div></div></Card></DashboardShell>;
 }
 
-function PassengerBookingsDashboard({ go }: { go: (p: Page) => void }) {
+function PassengerBookingsDashboard({
+  go,
+  selectedBooking,
+  setSelectedBooking,
+}: {
+  go: (p: Page) => void;
+  selectedBooking: any;
+  setSelectedBooking: (booking: any) => void;
+}) {
   const trips = [
     { reference: "FF-824160", date: "Wednesday, June 18", ferry: "Ocean Star", from: "Harbor City", to: "North Island", depart: "08:30", arrive: "09:15", tone: "green" as const },
     { reference: "FF-831092", date: "Saturday, July 04", ferry: "Coastal Spirit", from: "North Island", to: "Bayview Terminal", depart: "14:20", arrive: "15:30", tone: "blue" as const },
   ];
-  return <DashboardShell role="Passenger" active="Upcoming bookings" go={go}><ManagementHeader title="Upcoming bookings" description="View and manage your confirmed ferry journeys." action="Book another trip" onAction={() => go("search")} /><div className="space-y-5">{trips.map((trip, index) => <Card key={trip.reference} className="overflow-hidden"><div className={`h-1.5 ${index === 0 ? "bg-blue-700" : "bg-cyan-600"}`} /><div className="p-6"><div className="flex flex-wrap items-start justify-between gap-4"><div><div className="flex items-center gap-3"><Badge tone={trip.tone}>{index === 0 ? "Confirmed" : "Upcoming"}</Badge><span className="text-xs font-bold text-slate-400">{trip.reference}</span></div><p className="mt-3 text-sm font-bold text-slate-800">{trip.date} · {trip.ferry}</p></div><span className="text-sm font-semibold text-slate-500">1 Adult</span></div><div className="mt-7 grid max-w-3xl grid-cols-[auto_1fr_auto] items-center gap-5"><div><p className="text-3xl font-black text-slate-900">{trip.depart}</p><p className="text-sm font-semibold text-slate-600">{trip.from}</p></div><div><p className="mb-2 text-center text-xs text-slate-400">{index === 0 ? "45 min" : "1 hr 10 min"}</p><RouteLine from={trip.from} to={trip.to} /></div><div className="text-right"><p className="text-3xl font-black text-slate-900">{trip.arrive}</p><p className="text-sm font-semibold text-slate-600">{trip.to}</p></div></div><div className="mt-7 flex flex-wrap gap-3 border-t border-slate-100 pt-5">{index === 0 && <Button onClick={() => go("passenger-live")}><Icon name="map" />Track ferry</Button>}<Button variant="secondary"><Icon name="ticket" />View ticket</Button><Button variant="ghost">Manage booking</Button></div></div></Card>)}</div></DashboardShell>;
+  return <DashboardShell role="Passenger" active="Upcoming bookings" go={go}><ManagementHeader title="Upcoming bookings" description="View and manage your confirmed ferry journeys." action="Book another trip" onAction={() => go("search")} /><div className="space-y-5">{trips.map((trip, index) => <Card key={trip.reference} className="overflow-hidden"><div className={`h-1.5 ${index === 0 ? "bg-blue-700" : "bg-cyan-600"}`} /><div className="p-6"><div className="flex flex-wrap items-start justify-between gap-4"><div><div className="flex items-center gap-3"><Badge tone={trip.tone}>{index === 0 ? "Confirmed" : "Upcoming"}</Badge><span className="text-xs font-bold text-slate-400">{trip.reference}</span></div><p className="mt-3 text-sm font-bold text-slate-800">{trip.date} · {trip.ferry}</p></div><span className="text-sm font-semibold text-slate-500">1 Adult</span></div><div className="mt-7 grid max-w-3xl grid-cols-[auto_1fr_auto] items-center gap-5"><div><p className="text-3xl font-black text-slate-900">{trip.depart}</p><p className="text-sm font-semibold text-slate-600">{trip.from}</p></div><div><p className="mb-2 text-center text-xs text-slate-400">{index === 0 ? "45 min" : "1 hr 10 min"}</p><RouteLine from={trip.from} to={trip.to} /></div><div className="text-right"><p className="text-3xl font-black text-slate-900">{trip.arrive}</p><p className="text-sm font-semibold text-slate-600">{trip.to}</p></div></div><div className="mt-7 flex flex-wrap gap-3 border-t border-slate-100 pt-5">{index === 0 && <Button onClick={() => go("passenger-live")}><Icon name="map" />Track ferry</Button>}<Button variant="secondary"><Icon name="ticket" />View ticket</Button><Button
+  variant="ghost"
+  onClick={() => setSelectedBooking(trip)}
+>
+  Manage booking
+</Button></div></div></Card>)}</div>{selectedBooking && (
+  <Card className="mt-6 p-6 border border-blue-200">
+    <div className="flex justify-between items-center mb-4">
+      <h2 className="text-xl font-bold text-slate-900">
+        Manage Booking
+      </h2>
+      <Button
+        variant="ghost"
+        onClick={() => setSelectedBooking(null)}
+      >
+        Close
+      </Button>
+    </div>
+
+    <p className="text-sm text-slate-600 mb-4">
+      Booking Reference: {selectedBooking.reference}
+    </p>
+
+    <div className="grid gap-3 sm:grid-cols-3">
+      <Button
+        variant="secondary"
+        onClick={() =>
+          alert(
+            `Ferry: ${selectedBooking.ferry}\nFrom: ${selectedBooking.from}\nTo: ${selectedBooking.to}\nDeparture: ${selectedBooking.depart}`
+          )
+        }
+      >
+        View Details
+      </Button>
+
+      <Button
+        variant="secondary"
+        onClick={() => alert("Rescheduling will be available next.")}
+      >
+        Reschedule
+      </Button>
+
+      <Button
+        variant="danger"
+        onClick={() => alert("Cancellation will be available next.")}
+      >
+        Cancel Booking
+      </Button>
+    </div>
+  </Card>
+)}</DashboardShell>;
 }
 
 function PassengerHistoryDashboard({ go }: { go: (p: Page) => void }) {
@@ -708,7 +771,12 @@ useEffect(() => {
 }, []);
   const [page, setPage] = useState<Page>("home");
   const [selectedFerry, setSelectedFerry] = useState<any>(null);
+  const [selectedBooking, setSelectedBooking] = useState<any>(null);
   const go = (next: Page) => { setPage(next); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const dashboard = ["passenger", "passenger-bookings", "passenger-history", "passenger-live", "passenger-alerts", "operator", "operator-ferries", "operator-schedules", "operator-status", "operator-update", "admin", "manage-ferries", "manage-routes", "manage-schedules", "manage-bookings", "manage-alerts"].includes(page);
-  return <div className="min-h-screen text-slate-800">{!dashboard && <Header page={page} go={go} />}{page === "home" && <Home go={go} ferries={ferries} routes={routes}/>}{page === "search" && <SearchPage go={go} ferries={ferries} routes={routes} schedules={schedules} setSelectedFerry={setSelectedFerry} />}{page === "details" && <DetailsPage go={go} />}{page === "status" && <StatusPage />}{page === "booking" && <BookingPage go={go} selectedFerry={selectedFerry}/>}{page === "login" && <AuthPage mode="login" go={go} />}{page === "register" && <AuthPage mode="register" go={go} />}{page === "passenger" && <PassengerDashboard go={go} />}{page === "passenger-bookings" && <PassengerBookingsDashboard go={go} />}{page === "passenger-history" && <PassengerHistoryDashboard go={go} />}{page === "passenger-live" && <PassengerLiveDashboard go={go} />}{page === "passenger-alerts" && <PassengerAlertsDashboard go={go} />}{page === "operator" && <OperatorDashboard go={go} />}{page === "operator-ferries" && <OperatorFerriesDashboard go={go} />}{page === "operator-schedules" && <OperatorSchedulesDashboard go={go} />}{page === "operator-status" && <OperatorStatusDashboard go={go} />}{page === "operator-update" && <OperatorUpdateDashboard go={go} />}{page === "admin" && <AdminDashboard go={go} />}{page === "manage-ferries" && <ManageFerries go={go} />}{page === "manage-routes" && <ManageRoutes go={go} />}{page === "manage-schedules" && <ManageSchedules go={go} />}{page === "manage-bookings" && <ManageBookings go={go} />}{page === "manage-alerts" && <ManageAlerts go={go} />}{!dashboard && <Footer go={go} />}<div className="fixed bottom-4 right-4 z-50 hidden gap-1 rounded-xl border border-slate-200 bg-white/95 p-1 shadow-xl backdrop-blur xl:flex"><button onClick={() => go("passenger")} className="rounded-lg px-3 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100">Passenger</button><button onClick={() => go("operator")} className="rounded-lg px-3 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100">Operator</button><button onClick={() => go("admin")} className="rounded-lg px-3 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100">Admin</button></div></div>;
+  return <div className="min-h-screen text-slate-800">{!dashboard && <Header page={page} go={go} />}{page === "home" && <Home go={go} ferries={ferries} routes={routes}/>}{page === "search" && <SearchPage go={go} ferries={ferries} routes={routes} schedules={schedules} setSelectedFerry={setSelectedFerry} />}{page === "details" && <DetailsPage go={go} />}{page === "status" && <StatusPage />}{page === "booking" && <BookingPage go={go} selectedFerry={selectedFerry}/>}{page === "login" && <AuthPage mode="login" go={go} />}{page === "register" && <AuthPage mode="register" go={go} />}{page === "passenger" && <PassengerDashboard go={go} />}{page === "passenger-bookings" && <PassengerBookingsDashboard
+  go={go}
+  selectedBooking={selectedBooking}
+  setSelectedBooking={setSelectedBooking}
+/> }{page === "passenger-history" && <PassengerHistoryDashboard go={go} />}{page === "passenger-live" && <PassengerLiveDashboard go={go} />}{page === "passenger-alerts" && <PassengerAlertsDashboard go={go} />}{page === "operator" && <OperatorDashboard go={go} />}{page === "operator-ferries" && <OperatorFerriesDashboard go={go} />}{page === "operator-schedules" && <OperatorSchedulesDashboard go={go} />}{page === "operator-status" && <OperatorStatusDashboard go={go} />}{page === "operator-update" && <OperatorUpdateDashboard go={go} />}{page === "admin" && <AdminDashboard go={go} />}{page === "manage-ferries" && <ManageFerries go={go} />}{page === "manage-routes" && <ManageRoutes go={go} />}{page === "manage-schedules" && <ManageSchedules go={go} />}{page === "manage-bookings" && <ManageBookings go={go} />}{page === "manage-alerts" && <ManageAlerts go={go} />}{!dashboard && <Footer go={go} />}<div className="fixed bottom-4 right-4 z-50 hidden gap-1 rounded-xl border border-slate-200 bg-white/95 p-1 shadow-xl backdrop-blur xl:flex"><button onClick={() => go("passenger")} className="rounded-lg px-3 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100">Passenger</button><button onClick={() => go("operator")} className="rounded-lg px-3 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100">Operator</button><button onClick={() => go("admin")} className="rounded-lg px-3 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100">Admin</button></div></div>;
 }
